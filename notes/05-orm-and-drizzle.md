@@ -1,4 +1,4 @@
-# Talking to Postgres: drivers, ORMs, Drizzle and migrations
+# Talking to Postgres: drivers, ORMs, Drizzle, migrations and zod
 
 **Decision for this project:** Drizzle ORM on top of the `postgres` (postgres.js) driver, with `drizzle-kit` for migrations.
 
@@ -128,3 +128,64 @@ db.execute(`SELECT * FROM "user" WHERE email = '${email}'`);
 - A plain string: the input becomes **part of the SQL**. An email of `' OR '1'='1` could log in as anyone.
 
 What you lose with plain SQL: column names aren't type-checked, and you describe result types yourself with `sql<Type>`.
+
+## Q: For the schema we have to use zod, right?
+
+**Short answer:** Both, for different jobs. The Drizzle schema (`pgTable`) describes the database tables and is used for migrations and type-checked queries. A zod schema checks the data a user submits at runtime, before anything is saved. Zod can't create tables, and it can't replace database rules like `UNIQUE`.
+
+|                 | Drizzle table schema                       | Zod schema                                       |
+| --------------- | ------------------------------------------ | ------------------------------------------------ |
+| Describes       | Tables in Postgres                         | Data a user submits (a form, a request body)     |
+| Used            | Creating migrations, type-checking queries | At runtime, before saving                        |
+| Example rule    | `email` is `text NOT NULL UNIQUE`          | `email` looks like an email; the passwords match |
+| In this project | `src/db/schema.ts`                         | Next to the sign-up action                       |
+
+### Why the database rule is still needed
+
+Two people sign up with the same email at the same moment. Both requests pass zod, because neither email exists yet. Only the `UNIQUE` constraint in Postgres stops the second insert. **Zod gives the user friendly error messages; the database protects the data.**
+
+### Why one schema can't do both
+
+The sign-up form and the tables have different fields:
+
+- The form has `password` and `confirmPassword`. The table stores only `password_hash`.
+- The form has fields for both the organization and the user, which go into two tables.
+
+### Building zod from Drizzle: `drizzle-zod`
+
+`createInsertSchema(users)` builds a zod schema from a table, so the two can't drift apart. It works well when a form matches a table (for example, "edit event"). For sign-up, a hand-written zod schema is clearer because the fields differ so much.
+
+**Order in this project:** Drizzle tables first (sign-up needs somewhere to save data), then zod when writing the sign-up action.
+
+## Q: How do you write a database schema? Is there a general way, or is it different for every ORM?
+
+**Short answer:** The ideas are the same everywhere: tables, columns, types, and whether a column is required. Only the syntax changes between ORMs. Every ORM turns its schema into a SQL `CREATE TABLE` in the end.
+
+### The same small table in SQL and in Drizzle
+
+```sql
+CREATE TABLE tags (
+  id   uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name text NOT NULL
+);
+```
+
+```ts
+export const tags = pgTable("tags", {
+  id: uuid().primaryKey().defaultRandom(),
+  name: text().notNull(),
+});
+```
+
+Read them side by side: each Drizzle line matches a SQL line.
+
+| SQL                         | Drizzle                    |
+| --------------------------- | -------------------------- |
+| `CREATE TABLE tags`         | `pgTable("tags", { ... })` |
+| `uuid PRIMARY KEY`          | `uuid().primaryKey()`      |
+| `DEFAULT gen_random_uuid()` | `.defaultRandom()`         |
+| `text NOT NULL`             | `text().notNull()`         |
+
+Other ORMs write the same table differently: Prisma uses its own `.prisma` file, and TypeORM uses a TypeScript class. The table they create is the same.
+
+⚠️ In SQL and Drizzle, a column can be empty (NULL) unless you add `NOT NULL` / `.notNull()`.

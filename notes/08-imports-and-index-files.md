@@ -38,3 +38,31 @@ import { db } from "../../db";
 **Short answer:** A `tsconfig.json` shortcut (`"@/*": ["./src/*"]`) meaning "start from `src/`". The import is the same in every file (`@/db`) and doesn't break when files move. Relative paths change with depth (`../db`, `../../db`, `../../../db`) and break when a file moves.
 
 Common practice: `@/` for anything far away, `./schema` for a file right next to it.
+
+## Q: Why do we need `index.ts` in the `schema` folder? We already have one in `db`.
+
+**Short answer:** They do different jobs. `src/db/index.ts` holds real code: it creates the connection and exports `db`. `src/db/schema/index.ts` is a **barrel**: it holds no code and only re-exports every table file, so the rest of the app imports all tables from one place, `@/db/schema`. It isn't strictly required; it's a convenience.
+
+```
+src/db/
+  index.ts              ← real code: connection, exports `db`
+  schema/
+    index.ts            ← barrel: export * from "./organizations"; export * from "./users";
+    organizations.ts
+    users.ts
+```
+
+```ts
+// with the barrel: one import, no need to know which file holds which table
+import { organizations, users } from "@/db/schema";
+
+// without it: still works, but every caller knows the file layout
+import { organizations } from "@/db/schema/organizations";
+import { users } from "@/db/schema/users";
+```
+
+What the barrel gives you:
+
+- **One import path.** Split, merge or rename table files, and no import elsewhere changes.
+- **One object with every table.** `import * as schema from "./schema"` collects all tables, which Drizzle needs for relational queries: `drizzle({ client, schema })`.
+- **One place to forget.** A new table file must be added to the barrel, or `@/db/schema` won't export it.
