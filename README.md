@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Event Platform
 
-## Getting Started
+A Next.js app where organizations sign up, log in and manage events.
 
-First, run the development server:
+- **Postgres** stores organizations and users.
+- **Redis** stores login sessions.
+
+Both run locally in Docker, so you don't need to install either of them yourself.
+
+## Prerequisites
+
+Install these before you start:
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), and make sure it is **running**
+- [Node.js](https://nodejs.org/) (tested with Node 24)
+- [pnpm](https://pnpm.io/installation)
+
+## Getting started
+
+### 1. Install dependencies
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Start Postgres and Redis
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+docker compose up -d
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The first run downloads the Postgres and Redis images, which takes a minute.
 
-## Learn More
+Check that both services are up:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+docker compose ps
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Wait until the `STATUS` column shows `(healthy)` for both `postgres` and `redis`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 3. Start the app
 
-## Deploy on Vercel
+```bash
+pnpm dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Open [http://localhost:3000](http://localhost:3000).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Local services
+
+These are local development values only. They are not used in production.
+
+| Service  | Address          | User             | Password                      | Database         |
+| -------- | ---------------- | ---------------- | ----------------------------- | ---------------- |
+| Postgres | `localhost:5432` | `event_platform` | `event_platform_dev_password` | `event_platform` |
+| Redis    | `localhost:6379` | (none)           | (none)                        | (none)           |
+
+Local Redis has **no password**. The official Redis image starts without authentication and needs no `environment:` settings, which is fine for a database that only runs on your machine. A production Redis (for example Upstash or Redis Cloud) always requires a password, and the app gets it from its connection URL.
+
+Open a Postgres shell:
+
+```bash
+docker compose exec postgres psql -U event_platform -d event_platform
+```
+
+Open a Redis shell:
+
+```bash
+docker compose exec redis redis-cli
+```
+
+## Stopping and resetting
+
+| Command                  | What it does                                               |
+| ------------------------ | ---------------------------------------------------------- |
+| `docker compose stop`    | Stops the services. Data is kept.                          |
+| `docker compose down`    | Removes the containers. Data is kept in Docker volumes.    |
+| `docker compose down -v` | Removes the containers **and deletes all database data**.  |
+
+## Troubleshooting
+
+**Port 5432 or 6379 is already in use.** Another Postgres or Redis is running on your machine. Stop it, or change the left-hand number in `ports:` in `docker-compose.yml` (for example `"5433:5432"`) and connect on that port.
+
+**Changing the Postgres user or password has no effect.** Postgres reads these values only on its first start, when the data volume is empty. To apply new values, reset with `docker compose down -v` and start again. This deletes all local data.
