@@ -23,7 +23,19 @@ Install these before you start:
 pnpm install
 ```
 
-### 2. Start Postgres and Redis
+### 2. Set up environment variables
+
+Copy the example file:
+
+```bash
+cp .env.example .env.local
+```
+
+On Windows Command Prompt, use `copy .env.example .env.local` instead.
+
+The example values already match the local Docker services, so you don't need to change anything. `.env.local` is ignored by git, so put any personal or secret values there.
+
+### 3. Start Postgres and Redis
 
 ```bash
 docker compose up -d
@@ -39,7 +51,7 @@ docker compose ps
 
 Wait until the `STATUS` column shows `(healthy)` for both `postgres` and `redis`.
 
-### 3. Start the app
+### 4. Start the app
 
 ```bash
 pnpm dev
