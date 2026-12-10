@@ -11,4 +11,4 @@ if (!databaseUrl) {
 
 const client = postgres(databaseUrl);
 
-export const db = drizzle({ client });
+export const db = drizzle({ client, casing: "snake_case" });
