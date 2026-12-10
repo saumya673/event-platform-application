@@ -17,3 +17,4 @@ Interview prep notes from building this project. Each file is a set of questions
 8. [Imports, index.ts and the @/ alias](08-imports-and-index-files.md)
 9. [SQL injection](09-sql-injection.md)
 10. [Unique constraints](10-unique-constraints.md)
+11. [Zod validation: how schemas work and .refine](11-zod-validation.md)
