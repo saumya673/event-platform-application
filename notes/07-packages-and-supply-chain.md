@@ -8,13 +8,13 @@ Your app's "supply chain" is every package in `node_modules`: not only the ones 
 
 ### How attackers get in
 
-| Method | What happens |
-|---|---|
-| **Account takeover** | An attacker steals a maintainer's npm login (phishing, a leaked token) and publishes a poisoned new version of a real, popular package |
-| **Malicious maintainer** | A maintainer, or a new "helpful" co-maintainer, adds malicious code on purpose |
-| **Typosquatting** | A fake package with a near-identical name (`expresss`, `react-dom-x`) waiting for someone to mistype |
-| **Dependency confusion** | A public package with the same name as a company's private internal package, so the installer picks the public (malicious) one |
-| **Compromised dependency** | A small, deep sub-dependency gets poisoned, and every package above it inherits it |
+| Method                     | What happens                                                                                                                           |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **Account takeover**       | An attacker steals a maintainer's npm login (phishing, a leaked token) and publishes a poisoned new version of a real, popular package |
+| **Malicious maintainer**   | A maintainer, or a new "helpful" co-maintainer, adds malicious code on purpose                                                         |
+| **Typosquatting**          | A fake package with a near-identical name (`expresss`, `react-dom-x`) waiting for someone to mistype                                   |
+| **Dependency confusion**   | A public package with the same name as a company's private internal package, so the installer picks the public (malicious) one         |
+| **Compromised dependency** | A small, deep sub-dependency gets poisoned, and every package above it inherits it                                                     |
 
 ### What the malicious code usually does
 
@@ -33,7 +33,7 @@ A package can declare scripts (`preinstall`, `install`, `postinstall`) that run 
 - The decision is recorded in `pnpm-workspace.yaml` and committed, so everyone on the team gets the same answer:
   ```yaml
   allowBuilds:
-    esbuild: true          # approved: well-known package, script only checks its own program file
+    esbuild: true # approved: well-known package, script only checks its own program file
     sharp: false
     unrs-resolver: false
   ```
@@ -44,16 +44,16 @@ A package can declare scripts (`preinstall`, `install`, `postinstall`) that run 
 
 **Short answer:** Fewer and well-known dependencies, a committed lockfile, install scripts blocked by default with an allowlist, a short delay before trusting new versions, and audits in CI.
 
-| Defense | How it helps |
-|---|---|
-| **Lockfile** (`pnpm-lock.yaml`), committed | Everyone installs the exact same versions and checksums; a new version never slips in silently |
-| **Block install scripts by default** (pnpm `allowBuilds`) | Unknown packages can't run code at install time |
-| **Release-age delay** (pnpm `minimumReleaseAge`) | Don't install versions published only minutes ago; most poisoned versions are found and removed within hours |
-| **Fewer dependencies** | A smaller attack surface; ask "do I need a package for this?" |
-| **Popular, maintained packages** | More eyes on the code; problems are found faster |
-| **`pnpm audit`** / Dependabot / Socket | Alerts about known-vulnerable or suspicious packages |
-| **Check the name carefully** | Avoids typosquats |
-| **Least-privilege CI** | Even if a package runs code, it can't reach production secrets |
+| Defense                                                   | How it helps                                                                                                 |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Lockfile** (`pnpm-lock.yaml`), committed                | Everyone installs the exact same versions and checksums; a new version never slips in silently               |
+| **Block install scripts by default** (pnpm `allowBuilds`) | Unknown packages can't run code at install time                                                              |
+| **Release-age delay** (pnpm `minimumReleaseAge`)          | Don't install versions published only minutes ago; most poisoned versions are found and removed within hours |
+| **Fewer dependencies**                                    | A smaller attack surface; ask "do I need a package for this?"                                                |
+| **Popular, maintained packages**                          | More eyes on the code; problems are found faster                                                             |
+| **`pnpm audit`** / Dependabot / Socket                    | Alerts about known-vulnerable or suspicious packages                                                         |
+| **Check the name carefully**                              | Avoids typosquats                                                                                            |
+| **Least-privilege CI**                                    | Even if a package runs code, it can't reach production secrets                                               |
 
 `✓ Lockfile passes supply-chain policies` in the pnpm output is pnpm confirming the lockfile meets the configured policies.
 

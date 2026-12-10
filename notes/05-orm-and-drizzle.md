@@ -28,11 +28,13 @@ Postgres
 **Short answer:** Mostly. New TypeScript projects usually use Prisma or Drizzle. Larger codebases mix an ORM for everyday CRUD with plain SQL for complex or performance-critical queries. Some teams avoid ORMs on purpose. Either way, engineers are expected to know SQL.
 
 Why teams use an ORM:
+
 1. **Type safety:** `user.emial` fails at compile time, not in production
 2. **Migrations:** schema changes are versioned files in git; one command rebuilds the same database anywhere
 3. **Less repetitive code** for simple inserts and selects
 
 Why Drizzle here:
+
 - Reads like SQL, so you still learn SQL: `db.select().from(users).where(eq(users.email, email))`
 - Tables defined in TypeScript (`schema.ts`)
 - `drizzle-kit` handles migrations
@@ -52,11 +54,11 @@ db.select().from(users).where(eq(users.email, email))
 Postgres
 ```
 
-| Where the app runs | Driver under Drizzle |
-|---|---|
-| Normal Node server, or locally | `postgres` or `pg` |
-| Neon on serverless (Vercel) | `@neondatabase/serverless` (HTTP) |
-| Supabase, AWS, etc. | usually `postgres` or `pg` |
+| Where the app runs             | Driver under Drizzle              |
+| ------------------------------ | --------------------------------- |
+| Normal Node server, or locally | `postgres` or `pg`                |
+| Neon on serverless (Vercel)    | `@neondatabase/serverless` (HTTP) |
+| Supabase, AWS, etc.            | usually `postgres` or `pg`        |
 
 Only the driver changes; the Drizzle queries stay the same.
 
@@ -79,10 +81,10 @@ schema.ts ──(drizzle-kit generate)──► drizzle/0000_xxx.sql ──(driz
   ```
 - That's how a reviewer gets identical tables: `docker compose up -d` → `pnpm db:migrate`.
 
-| `package.json` list | Meaning | Examples |
-|---|---|---|
-| `dependencies` | the **running app** needs it | `drizzle-orm`, `postgres`, `redis` |
-| `devDependencies` | only for developing or building | `drizzle-kit`, `typescript`, `eslint` |
+| `package.json` list | Meaning                         | Examples                              |
+| ------------------- | ------------------------------- | ------------------------------------- |
+| `dependencies`      | the **running app** needs it    | `drizzle-orm`, `postgres`, `redis`    |
+| `devDependencies`   | only for developing or building | `drizzle-kit`, `typescript`, `eslint` |
 
 Install dev tools with `pnpm add -D`.
 
@@ -91,7 +93,7 @@ Install dev tools with `pnpm add -D`.
 **Short answer:** Yes. Use Drizzle's `sql` template tag (on its own with `db.execute`, or mixed into a builder query), or the `postgres` driver directly. They share the same connection. The one rule: always pass values through `${}` in a tagged template, never by gluing strings together.
 
 ```ts
-import { sql } from "drizzle-orm"
+import { sql } from "drizzle-orm";
 
 // whole query
 await db.execute(sql`
@@ -100,26 +102,26 @@ await db.execute(sql`
   LEFT JOIN "user" u ON u.org_id = o.id
   WHERE o.created_at > ${since}
   GROUP BY o.name
-`)
+`);
 
 // just the hard part, inside a builder query
 db.select({
   email: users.email,
   domain: sql<string>`split_part(${users.email}, '@', 2)`,
-}).from(users)
+}).from(users);
 
 // the driver directly
-const [user] = await client`SELECT * FROM "user" WHERE email = ${email}`
+const [user] = await client`SELECT * FROM "user" WHERE email = ${email}`;
 ```
 
 ### SQL injection: the rule
 
 ```ts
 // ✅ SAFE: tagged template, value sent separately as $1
-sql`SELECT * FROM "user" WHERE email = ${email}`
+sql`SELECT * FROM "user" WHERE email = ${email}`;
 
 // ❌ SQL INJECTION: a string you built yourself
-db.execute(`SELECT * FROM "user" WHERE email = '${email}'`)
+db.execute(`SELECT * FROM "user" WHERE email = '${email}'`);
 ```
 
 - Tagged template (backtick directly after `sql` or `client`): the value is sent as a **parameter**, and Postgres treats it purely as data.

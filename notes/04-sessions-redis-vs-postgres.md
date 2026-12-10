@@ -35,25 +35,25 @@ SELECT user_id, org_id FROM session WHERE id = $1 AND expires_at > now();
 
 ### Comparison
 
-| | Postgres only | Postgres + Redis |
-|---|---|---|
-| Services to run | 1 | 2 |
-| Session lookup | ~1 ms | well under 1 ms |
-| Expiry | `expires_at` check + cleanup | built-in TTL |
-| Logout everywhere at once | ✅ | ✅ |
-| Shows the session-store pattern | – | ✅ |
+|                                 | Postgres only                | Postgres + Redis |
+| ------------------------------- | ---------------------------- | ---------------- |
+| Services to run                 | 1                            | 2                |
+| Session lookup                  | ~1 ms                        | well under 1 ms  |
+| Expiry                          | `expires_at` check + cleanup | built-in TTL     |
+| Logout everywhere at once       | ✅                           | ✅               |
+| Shows the session-store pattern | –                            | ✅               |
 
 ## Q: You said Postgres keeps data in RAM too. If the lookup happens in RAM, isn't it the same as Redis?
 
 **Short answer:** Partly. Postgres caches frequently used data in RAM ("shared buffers"), so a busy session table wouldn't touch the disk on reads. But Postgres still does more work per query: it parses and plans SQL, walks an index, checks transaction visibility, and runs a process per connection. On writes it waits for the disk by default. Redis does one hash-table lookup. Both are under a millisecond at small scale; the gap matters only at very high traffic.
 
-| Step | Redis `GET` | Postgres `SELECT` |
-|---|---|---|
-| Understand the request | very simple command | parse SQL, plan the query |
-| Find the data | one hash-table lookup | walk an index, read the row |
-| Correctness checks | none | transaction visibility (MVCC) |
-| Per connection | very little | a whole server process |
-| Writes | saved to disk ~every 1 s, in the background | waits for the disk on each commit by default |
+| Step                   | Redis `GET`                                 | Postgres `SELECT`                            |
+| ---------------------- | ------------------------------------------- | -------------------------------------------- |
+| Understand the request | very simple command                         | parse SQL, plan the query                    |
+| Find the data          | one hash-table lookup                       | walk an index, read the row                  |
+| Correctness checks     | none                                        | transaction visibility (MVCC)                |
+| Per connection         | very little                                 | a whole server process                       |
+| Writes                 | saved to disk ~every 1 s, in the background | waits for the disk on each commit by default |
 
 At small scale, the **network trip** between the app and the database usually costs more than the lookup itself.
 

@@ -19,14 +19,17 @@ Main dictionary                       Expiry dictionary
 ```
 
 **Keys**
+
 - Just strings. One flat space: no tables, no folders.
 - The `:` has **no meaning to Redis**. `type:id` (`session:abc`, `user:42`) is a naming convention to keep keys organized.
 
 **Values**
+
 - `SET` creates a **string**: any bytes (text, numbers, JSON), up to 512 MB.
 - Other types: **hash** (a small dictionary of fields), **list**, **set**, **sorted set**.
 
 **How expiry works**
+
 - Redis stores the exact deletion time, not "60". `TTL` = that time minus now, worked out each time you ask.
 - Expired keys are deleted two ways:
   - **On access:** a `GET` checks the expiry first; if it has passed, the key is deleted and `nil` is returned. You never see an expired value.
@@ -34,11 +37,11 @@ Main dictionary                       Expiry dictionary
 
 ## Q: What do the TTL numbers mean?
 
-| `TTL` returns | Meaning |
-|---|---|
-| a positive number | seconds left |
-| `-1` | the key exists but **never expires** (`SET` without `EX`) |
-| `-2` | the key doesn't exist (never created, expired, or deleted) |
+| `TTL` returns     | Meaning                                                    |
+| ----------------- | ---------------------------------------------------------- |
+| a positive number | seconds left                                               |
+| `-1`              | the key exists but **never expires** (`SET` without `EX`)  |
+| `-2`              | the key doesn't exist (never created, expired, or deleted) |
 
 - `-1` on a session key is a bug: a session that never expires.
 - **Reading does not reset the TTL.** `GET` leaves the timer alone. A session expires a fixed time after login unless you call `EXPIRE` again (a "sliding" session).
@@ -86,10 +89,10 @@ SET session:<random-id> '{"userId":"...","orgId":"...","createdAt":"..."}' EX 60
 
 Whether to persist depends on what's stored:
 
-| Data in Redis | Persist? | Why |
-|---|---|---|
-| Pure cache (a copy of Postgres data) | often no | rebuild it from Postgres |
-| **Sessions** | **yes** | losing them logs everyone out |
-| Queues, rate limits | usually yes | losing them causes visible bugs |
+| Data in Redis                        | Persist?    | Why                             |
+| ------------------------------------ | ----------- | ------------------------------- |
+| Pure cache (a copy of Postgres data) | often no    | rebuild it from Postgres        |
+| **Sessions**                         | **yes**     | losing them logs everyone out   |
+| Queues, rate limits                  | usually yes | losing them causes visible bugs |
 
 In this project, sessions exist **only** in Redis, so persistence is on.

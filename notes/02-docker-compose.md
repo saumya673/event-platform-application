@@ -40,10 +40,10 @@ The final file is [`docker-compose.yml`](../docker-compose.yml) in the project r
 services:
   postgres:
     volumes:
-      - postgres-data:/var/lib/postgresql   # attach: VOLUME_NAME:FOLDER_IN_CONTAINER
+      - postgres-data:/var/lib/postgresql # attach: VOLUME_NAME:FOLDER_IN_CONTAINER
 
-volumes:                                     # top level, no indentation
-  postgres-data:                             # create, with default settings
+volumes: # top level, no indentation
+  postgres-data: # create, with default settings
 ```
 
 - Analogy: the top level = "make a drive called `postgres-data`"; the service = "plug it in at this folder".
@@ -60,9 +60,9 @@ volumes:                                     # top level, no indentation
 ```yaml
 healthcheck:
   test: ["CMD-SHELL", "pg_isready -U event_platform -d event_platform"]
-  interval: 5s    # check every 5 seconds
-  timeout: 3s     # a check taking longer than 3 s counts as failed
-  retries: 10     # unhealthy only after 10 failures in a row
+  interval: 5s # check every 5 seconds
+  timeout: 3s # a check taking longer than 3 s counts as failed
+  retries: 10 # unhealthy only after 10 failures in a row
 ```
 
 - Postgres: `pg_isready` asks "do you accept connections?"
@@ -75,12 +75,12 @@ healthcheck:
 
 ## Reading `docker compose up` output
 
-| Line | Meaning |
-|---|---|
-| `Image ... Pulled` | image downloaded (first time only) |
-| `Volume ... Created` | the named volume was created |
-| `Network ..._default Created` | Compose creates a private network automatically |
+| Line                               | Meaning                                                |
+| ---------------------------------- | ------------------------------------------------------ |
+| `Image ... Pulled`                 | image downloaded (first time only)                     |
+| `Volume ... Created`               | the named volume was created                           |
+| `Network ..._default Created`      | Compose creates a private network automatically        |
 | `Container ...-postgres-1 Started` | `-1` = copy number (a service can have several copies) |
-| `Container ... Running` | already running and unchanged, so left alone |
+| `Container ... Running`            | already running and unchanged, so left alone           |
 
 `docker compose ps` → `Up 14 seconds (healthy)` means the healthcheck passed. `0.0.0.0:5432->5432/tcp` is the port mapping (`[::]` is the same for IPv6).

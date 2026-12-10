@@ -22,16 +22,16 @@
    - **Cluster:** all the nodes, plus the **control plane** (the "brain" that schedules and repairs)
    - **Pod:** the smallest unit Kubernetes runs. It wraps one or more containers that share a network address and always run together. Usually one container per pod.
 
-| Term | One-line meaning |
-|---|---|
-| Container | One isolated program plus its dependencies, sharing the host kernel |
-| Image | The template a container is started from |
-| Pod | Kubernetes' wrapper around one or more containers |
-| VM | A software-simulated computer with its own OS |
-| Node | One machine in a Kubernetes cluster |
-| Cluster | A group of nodes managed together as one |
-| Docker Compose | Several containers on **one** machine |
-| Kubernetes | Containers across **many** machines, self-repairing |
+| Term           | One-line meaning                                                    |
+| -------------- | ------------------------------------------------------------------- |
+| Container      | One isolated program plus its dependencies, sharing the host kernel |
+| Image          | The template a container is started from                            |
+| Pod            | Kubernetes' wrapper around one or more containers                   |
+| VM             | A software-simulated computer with its own OS                       |
+| Node           | One machine in a Kubernetes cluster                                 |
+| Cluster        | A group of nodes managed together as one                            |
+| Docker Compose | Several containers on **one** machine                               |
+| Kubernetes     | Containers across **many** machines, self-repairing                 |
 
 ## Q: How does Docker run on Windows if containers need a Linux kernel?
 
@@ -46,6 +46,7 @@ Windows laptop → Linux VM (hidden, run by Docker Desktop) → postgres + redis
 **Short answer:** No. Kubernetes solves scaling across many machines, which is a problem this project doesn't have, and it's complex to run.
 
 A realistic path:
+
 1. **Local:** Docker Compose
 2. **Deploy:** the app on Vercel or a single VM, Postgres on a hosted service (Neon, Supabase, RDS), Redis on a hosted service (Upstash, Redis Cloud)
 3. **Only with heavy traffic and a team to run it:** Kubernetes
@@ -61,6 +62,7 @@ services:
 ```
 
 Why keep them separate:
+
 - **Separate restarts:** if Redis crashes, Postgres keeps running
 - **Separate upgrades:** move Redis 8 → 9 without touching Postgres
 - **Separate logs:** `docker compose logs redis`
@@ -69,7 +71,7 @@ Why keep them separate:
 
 ## Q: What does "Docker Compose" mean?
 
-**Short answer:** A tool built into Docker that reads one YAML file describing several containers and manages them as a group. You *compose* an app out of several pieces.
+**Short answer:** A tool built into Docker that reads one YAML file describing several containers and manages them as a group. You _compose_ an app out of several pieces.
 
 Without Compose, every service needs one long `docker run` command:
 
@@ -79,16 +81,16 @@ docker run -d -e POSTGRES_USER=... -e POSTGRES_PASSWORD=... -p 5432:5432 -v post
 
 The compose file is the same options (`-e`, `-p`, `-v`) written down so they're readable and repeatable.
 
-| Command | What it does |
-|---|---|
-| `docker compose up -d` | start all services in the background |
-| `docker compose up -d postgres` | start one service |
-| `docker compose ps` | show status and health |
-| `docker compose logs redis` | show one service's logs |
-| `docker compose exec redis redis-cli` | run a command inside a container |
-| `docker compose stop` | stop (containers remain) |
-| `docker compose down` | remove the containers (volumes **kept**) |
-| `docker compose down -v` | remove the containers **and volumes** (data deleted) |
+| Command                               | What it does                                         |
+| ------------------------------------- | ---------------------------------------------------- |
+| `docker compose up -d`                | start all services in the background                 |
+| `docker compose up -d postgres`       | start one service                                    |
+| `docker compose ps`                   | show status and health                               |
+| `docker compose logs redis`           | show one service's logs                              |
+| `docker compose exec redis redis-cli` | run a command inside a container                     |
+| `docker compose stop`                 | stop (containers remain)                             |
+| `docker compose down`                 | remove the containers (volumes **kept**)             |
+| `docker compose down -v`              | remove the containers **and volumes** (data deleted) |
 
 Compose also creates a **private network** where services reach each other by service name (`postgres`, `redis`). An app running on the host (not in a container) uses `localhost` and the port mappings instead.
 
@@ -96,12 +98,12 @@ Compose also creates a **private network** where services reach each other by se
 
 **Short answer:** No. Cloning only downloads files: nothing runs, nothing gets installed. The README must list the prerequisites (Docker, Node, pnpm) and the commands to run.
 
-| Thing | Automatic on clone? |
-|---|---|
-| Docker gets installed | ❌ the reviewer installs Docker Desktop |
+| Thing                    | Automatic on clone?                         |
+| ------------------------ | ------------------------------------------- |
+| Docker gets installed    | ❌ the reviewer installs Docker Desktop     |
 | Postgres and Redis start | ❌ the reviewer runs `docker compose up -d` |
-| Node packages | ❌ the reviewer runs `pnpm install` |
-| Images download | ✅ but only when `docker compose up` runs |
-| Tables created | ❌ needs a migration command |
+| Node packages            | ❌ the reviewer runs `pnpm install`         |
+| Images download          | ✅ but only when `docker compose up` runs   |
+| Tables created           | ❌ needs a migration command                |
 
-What the compose file *does* remove: installing Postgres and Redis, choosing versions and setting passwords.
+What the compose file _does_ remove: installing Postgres and Redis, choosing versions and setting passwords.

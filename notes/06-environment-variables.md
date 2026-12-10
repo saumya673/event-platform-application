@@ -12,6 +12,7 @@
 **Short answer:** Next.js automatically reads `.env*` files from the **project root** (next to `package.json`, not `src/`) into `process.env`. Variables without the `NEXT_PUBLIC_` prefix exist only on the server.
 
 Load order (the first match wins):
+
 1. `process.env` (real environment)
 2. `.env.$(NODE_ENV).local`
 3. `.env.local` (skipped when `NODE_ENV=test`)
