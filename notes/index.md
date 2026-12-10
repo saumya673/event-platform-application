@@ -13,3 +13,4 @@ Interview prep notes from building this project. Each file is a set of questions
 4. [Sessions: Redis vs Postgres](04-sessions-redis-vs-postgres.md)
 5. [Talking to Postgres: drivers, ORMs, Drizzle and migrations](05-orm-and-drizzle.md)
 6. [Environment variables](06-environment-variables.md)
+7. [Packages, install scripts and supply-chain attacks](07-packages-and-supply-chain.md)

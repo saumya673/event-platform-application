@@ -103,6 +103,10 @@ docker compose exec redis redis-cli
 | `docker compose down`    | Removes the containers. Data is kept in Docker volumes.    |
 | `docker compose down -v` | Removes the containers **and deletes all database data**.  |
 
+## Learning notes
+
+While building this project, I kept notes on the concepts and tradeoffs behind each decision, written as the questions I asked along the way. They cover, for example, Redis vs Postgres for sessions, ORM vs plain SQL, Docker volumes and healthchecks, and supply-chain risks in npm packages. See [`notes/index.md`](notes/index.md).
+
 ## Troubleshooting
 
 **Port 5432 or 6379 is already in use.** Another Postgres or Redis is running on your machine. Stop it, or change the left-hand number in `ports:` in `docker-compose.yml` (for example `"5433:5432"`) and connect on that port.
