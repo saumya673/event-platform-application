@@ -7,6 +7,19 @@ A Next.js app where organizations sign up, log in and manage events.
 
 Both run locally in Docker, so you don't need to install either of them yourself.
 
+## Tech stack
+
+| Technology | Used for | Why |
+| --- | --- | --- |
+| [Next.js 16](https://nextjs.org) (App Router) + React 19 | Pages, server actions, request proxy | Rendering, server-side logic and auth checks live in one TypeScript codebase, with no separate API server. |
+| TypeScript | All application code | Catches type errors at compile time, especially in database queries and session data. |
+| [Tailwind CSS 4](https://tailwindcss.com) | Styling | Styles stay next to the markup, with no separate CSS files to maintain. |
+| [PostgreSQL 18](https://www.postgresql.org) | Organizations and users | Relational data with constraints and transactions. Sign-up creates an organization and its first user in one transaction, so neither can exist without the other. |
+| [Redis 8](https://redis.io) | Login sessions | Lookups are served from memory and are very fast, and built-in key expiry (TTL) removes sessions after 7 days with no cleanup job. As a store outside the app, every app instance sees the same sessions, so logout takes effect everywhere at once. AOF persistence keeps sessions across Redis restarts. |
+| [Drizzle ORM](https://orm.drizzle.team) + [`postgres`](https://github.com/porsager/postgres) driver | Database queries and migrations | Drizzle's queries read like SQL and are type-checked against the schema. `drizzle-kit` generates versioned SQL migrations, so anyone can recreate the same tables. Plain SQL is still possible for complex queries. |
+| Docker Compose | Running Postgres and Redis locally | One command starts both services with pinned versions, so nobody installs or configures databases by hand. |
+| pnpm | Package management | Fast installs, and the exact version is pinned in `package.json`. |
+
 ## Prerequisites
 
 Install these before you start:

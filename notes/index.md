@@ -1,0 +1,15 @@
+# Learning notes
+
+Interview prep notes from building this project. Each file is a set of questions I asked while building, with:
+
+- **Short answer:** what I'd say first in an interview (2–3 sentences)
+- **Details:** the reasoning, tradeoffs and examples behind it
+
+## Contents
+
+1. [Containers, VMs, Docker Compose and Kubernetes](01-containers-and-infrastructure.md)
+2. [Writing the docker-compose.yml](02-docker-compose.md)
+3. [Redis: how it stores data, TTL and persistence](03-redis.md)
+4. [Sessions: Redis vs Postgres](04-sessions-redis-vs-postgres.md)
+5. [Talking to Postgres: drivers, ORMs, Drizzle and migrations](05-orm-and-drizzle.md)
+6. [Environment variables](06-environment-variables.md)
