@@ -29,7 +29,7 @@ The app catches that error and shows "email already registered".
 3. A inserts.
 4. B inserts. Without a constraint there are now two users with the same email.
 
-With `.unique()`, step 4 fails.
+With `.unique()`, step 4 fails. For what our sign-up code does when it fails (the rollback, and Postgres making the second insert wait), see [Catching errors](15-catch-errors-and-unknown.md#q-what-happens-when-two-users-try-to-register-with-the-same-email).
 
 ## Q: Is `Ravi@mail.com` the same as `ravi@mail.com` for a unique column?
 

@@ -137,8 +137,35 @@ const [state, formAction, pending] = useActionState(signUp, initialState);
 | `formAction` | A wrapped version of the action to give to `action=`; it calls the action and stores the result |
 | `pending`    | `true` while the request is in progress                                                         |
 
-- With `useActionState`, the action gets a new **first** parameter: `prevState` (what it returned last time). It must be there even if unused, and `formData` moves to second.
+- With `useActionState`, the action gets a new **first** parameter: `prevState` (what it returned last time). It must be there even if unused, and `formData` moves to second. See the next question.
 - Errors come from `z.flattenError(result.error).fieldErrors`: `{ password: ["Password must be at least 8 characters"], ... }`.
+
+## Q: What is prevState? We don't use it, so why is it there?
+
+**Short answer:** `useActionState` calls the action as `action(previousState, formData)`, where `previousState` is what the action returned last time. JavaScript passes arguments by position, so the first parameter must exist even if unused. Without it, `formData` would receive the previous state and `formData.get()` would crash. We name it `_prevState`: the underscore says "unused on purpose".
+
+```ts
+// React calls it like this on every submit:
+signUp(previousState, formData);
+
+// ❌ Without the first parameter, "formData" gets the previous state
+export async function signUp(formData: FormData) { ... }
+
+// ✅
+export async function signUp(_prevState: SignUpState, formData: FormData) { ... }
+```
+
+- First submit: `prevState` is `initialState` (`{}`).
+- After a failed submit: it's the last return value, e.g. `{ errors: {...}, values: {...} }`.
+- Sign-up doesn't need it, because each submit is checked fresh from the form fields.
+
+**When it is useful:** when the next result depends on the last one.
+
+- **Multi-step forms:** step 2 needs what step 1 returned.
+- **Counting attempts:** `return { attempts: (prevState.attempts ?? 0) + 1 }`, e.g. to show a CAPTCHA after 3 failed tries.
+- **Growing lists:** "add item" returns the previous items plus the new one.
+
+**The underscore:** `_name` is a common convention for parameters that must exist but aren't used. Many lint rules (like `@typescript-eslint/no-unused-vars` with `argsIgnorePattern: "^_"`) skip them.
 
 ## Q: Explain the FieldError component in simple terms, with sample responses
 

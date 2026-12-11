@@ -18,4 +18,7 @@ Interview prep notes from building this project. Each file is a set of questions
 9. [SQL injection](09-sql-injection.md)
 10. [Unique constraints](10-unique-constraints.md)
 11. [Zod validation: how schemas work and .refine](11-zod-validation.md)
-12. [Server Actions and forms: useActionState, showing errors, FieldError, the POST request and its response](12-server-actions-and-forms.md)
+12. [Server Actions and forms: useActionState, prevState, showing errors, FieldError, the POST request and its response](12-server-actions-and-forms.md)
+13. [After sign-up: log the user in, or send them to /login?](13-after-sign-up.md)
+14. [Sign-in: timing attacks and leaking which emails are registered](14-sign-in-timing-and-email-leaks.md)
+15. [Catching errors: `unknown`, `instanceof` and unique violations](15-catch-errors-and-unknown.md)

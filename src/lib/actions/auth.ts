@@ -1,8 +1,12 @@
 "use server";
 
 import { hash } from "@node-rs/argon2";
+import { DrizzleQueryError } from "drizzle-orm";
+import postgres from "postgres";
 import { z } from "zod";
 import { signUpSchema } from "@/lib/validations/auth";
+import { db } from "@/db";
+import { organizations, users } from "@/db/schema";
 
 export type SignUpState = {
   errors?: Partial<Record<keyof z.infer<typeof signUpSchema>, string[]>>;
@@ -14,8 +18,16 @@ export type SignUpState = {
   };
 };
 
+function isUniqueViolation(error: unknown): boolean {
+  return (
+    error instanceof DrizzleQueryError &&
+    error.cause instanceof postgres.PostgresError &&
+    error.cause.code === "23505"
+  );
+}
+
 export async function signUp(
-  prevState: SignUpState,
+  _prevState: SignUpState,
   formData: FormData,
 ): Promise<SignUpState> {
   const values = {
@@ -33,6 +45,32 @@ export async function signUp(
 
   const passwordHash = await hash(result.data.password);
 
-  console.log("Hashed password for:", result.data.email);
+  try {
+    await db.transaction(async (tx) => {
+      const [org] = await tx
+        .insert(organizations)
+        .values({
+          name: result.data.orgName,
+          description: result.data.description,
+        })
+        .returning({ id: organizations.id });
+
+      await tx.insert(users).values({
+        orgId: org.id,
+        email: result.data.email,
+        phone: result.data.phone,
+        passwordHash: passwordHash,
+      });
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      return {
+        errors: { email: ["This email is already registered"] },
+        values,
+      };
+    }
+    throw error;
+  }
+
   return {};
 }
