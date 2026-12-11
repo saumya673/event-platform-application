@@ -15,6 +15,20 @@
       "when": 1797004448055,
       "tag": "0001_create_events",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797006163236,
+      "tag": "0002_create_tickets_and_registrations",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797007229567,
+      "tag": "0003_unique_ticket_name_per_event",
+      "breakpoints": true
     }
   ]
 }

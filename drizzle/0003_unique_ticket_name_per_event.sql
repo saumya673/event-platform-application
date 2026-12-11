@@ -1,0 +1,1 @@
+ALTER TABLE "ticket_categories" ADD CONSTRAINT "ticket_categories_event_id_name_unique" UNIQUE("event_id","name");

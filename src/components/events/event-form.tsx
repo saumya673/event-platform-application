@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { FieldError } from "@/components/ui/field-error";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { createEvent, type EventFormState } from "@/lib/actions/events";
+import { EVENT_CATEGORIES } from "@/lib/events";
 
 const inputClass = "w-full rounded-md border border-gray-300 px-3 py-2";
 const initialState: EventFormState = {};
@@ -58,12 +59,26 @@ export function EventForm() {
           />
           <FieldError messages={state.errors?.description} />
         </div>
-        <Field
-          name="category"
-          label="Category"
-          state={state}
-          placeholder="e.g. Tech, Workshop, Cultural"
-        />
+        <div className="flex flex-col gap-1">
+          <label htmlFor="category">Category</label>
+          <select
+            id="category"
+            name="category"
+            required
+            defaultValue={state.values?.category ?? ""}
+            className={inputClass}
+          >
+            <option value="" disabled>
+              Choose a category
+            </option>
+            {EVENT_CATEGORIES.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
+          </select>
+          <FieldError messages={state.errors?.category} />
+        </div>
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">

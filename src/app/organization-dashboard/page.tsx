@@ -1,16 +1,12 @@
 import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { StatusBadge } from "@/components/events/status-badge";
 import { db } from "@/db/postgres";
 import { events, organizations } from "@/db/postgres/schema";
 import { signOut } from "@/lib/actions/auth";
 import { getSession } from "@/lib/auth/session";
-
-const dateFormat = new Intl.DateTimeFormat("en-IN", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Asia/Kolkata",
-});
+import { dateTimeFormat } from "@/lib/events";
 
 export default async function OrganizationDashboardPage() {
   const session = await getSession();
@@ -76,19 +72,19 @@ export default async function OrganizationDashboardPage() {
       ) : (
         <ul className="mt-4 divide-y divide-gray-200 rounded-md border border-gray-200">
           {orgEvents.map((event) => (
-            <li
-              key={event.id}
-              className="flex items-center justify-between gap-4 p-4"
-            >
-              <div>
-                <p className="font-medium">{event.name}</p>
-                <p className="text-sm text-gray-500">
-                  {dateFormat.format(event.startsAt)} · {event.mode}
-                </p>
-              </div>
-              <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs capitalize text-gray-700">
-                {event.status}
-              </span>
+            <li key={event.id}>
+              <Link
+                href={`/organization-dashboard/events/${event.id}`}
+                className="flex items-center justify-between gap-4 p-4 hover:bg-gray-50"
+              >
+                <div>
+                  <p className="font-medium">{event.name}</p>
+                  <p className="text-sm text-gray-500">
+                    {dateTimeFormat.format(event.startsAt)} · {event.mode}
+                  </p>
+                </div>
+                <StatusBadge status={event.status} />
+              </Link>
             </li>
           ))}
         </ul>

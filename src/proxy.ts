@@ -2,9 +2,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/auth/constants";
 
 const publicPaths = ["/", "/sign-in", "/sign-up"];
+const publicPrefixes = ["/event/"];
 
 export function proxy(request: NextRequest) {
-  if (publicPaths.includes(request.nextUrl.pathname)) {
+  const { pathname } = request.nextUrl;
+
+  if (
+    publicPaths.includes(pathname) ||
+    publicPrefixes.some((prefix) => pathname.startsWith(prefix))
+  ) {
     return NextResponse.next();
   }
 
