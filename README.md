@@ -7,6 +7,23 @@ An event management and registration platform. Organizations sign up, create eve
 
 Both run locally in Docker, so you don't need to install either of them yourself.
 
+**Live demo:** [event-platform-application.vercel.app](https://event-platform-application.vercel.app)
+
+## Deployment
+
+The live demo runs on services I set up with my own free accounts, so it works without any setup on your side:
+
+| Part                | Service                         | Environment variable           |
+| ------------------- | ------------------------------- | ------------------------------ |
+| App                 | [Vercel](https://vercel.com)    | `APP_URL` (its public address) |
+| Postgres            | [Neon](https://neon.tech)       | `DATABASE_URL`                 |
+| Redis (sessions)    | [Upstash](https://upstash.com)  | `REDIS_URL` (`rediss://`, TLS) |
+| Confirmation emails | Gmail SMTP with an app password | `SMTP_USER`, `SMTP_PASSWORD`   |
+
+The real values are set only in Vercel's environment variables and are not in this repository. `.env.example` lists the same names with local Docker values. The tables on Neon were created by running the same migrations as locally (`pnpm db:migrate` with `DATABASE_URL` pointing at Neon).
+
+Because these are free plans, the first request after a quiet period can take a few seconds while the Neon database wakes up, and Gmail allows about 500 emails a day.
+
 ## Features
 
 The assignment has 9 core modules. I chose to finish a smaller set completely rather than start every module, so each module below is either working end to end or listed as not built.
