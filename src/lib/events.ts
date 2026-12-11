@@ -5,9 +5,10 @@ export function toTimestamp(date: string, time: string): Date {
 
 export function slugify(text: string): string {
   return text
-    .toLowerCase()
     .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
+    .slice(0, 60)
+    .replace(/^-+|-+$/g, "");
 }

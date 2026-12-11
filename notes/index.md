@@ -25,3 +25,4 @@ Interview prep notes from building this project. Each file is a set of questions
 16. [Sign-in validation and changing password rules](16-sign-in-validation-and-password-rules.md)
 17. [Sessions: createSession, getSession, proxy.ts and logout](17-sessions-getsession-and-proxy.md)
 18. [Cookie theft and cross-site request forgery (CSRF)](18-cookie-theft-and-csrf.md)
+19. [Slugs: readable public URLs for events](19-slugs.md)
