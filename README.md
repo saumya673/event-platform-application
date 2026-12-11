@@ -25,6 +25,8 @@ Both run locally in Docker, so you don't need to install either of them yourself
 To keep the project simple, some features are limited on purpose:
 
 - **Phone numbers are Indian only.** The sign-up form shows a fixed `+91` country code and accepts a 10-digit number. The number is stored with the country code (for example `+919876543210`), so adding more countries later doesn't require changing existing data. A full version would have a country dropdown and validate each country's number format.
+- **Events are shared by link only.** Each published event has a public page at `/event/<slug>` (for example `/event/dance-mela`), which anyone can open without an account. Organizers share it themselves, using the **Copy link** button on the dashboard and on the event page. There is no public page that lists or searches all events; a full version could add one. Draft events have no public page.
+- **Public links only work for others once the app is deployed.** Locally the link starts with `http://localhost:3000`, which only opens on your own computer. On a deployed app, the copied link uses the deployed address automatically.
 
 ## Prerequisites
 

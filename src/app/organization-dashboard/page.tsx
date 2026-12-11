@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { StatusBadge } from "@/components/events/status-badge";
+import { CopyLinkButton } from "@/components/ui/copy-link-button";
 import { db } from "@/db/postgres";
 import { events, organizations } from "@/db/postgres/schema";
 import { signOut } from "@/lib/actions/auth";
@@ -31,6 +32,7 @@ export default async function OrganizationDashboardPage() {
     .select({
       id: events.id,
       name: events.name,
+      slug: events.slug,
       startsAt: events.startsAt,
       status: events.status,
       mode: events.mode,
@@ -72,19 +74,25 @@ export default async function OrganizationDashboardPage() {
       ) : (
         <ul className="mt-4 divide-y divide-gray-200 rounded-md border border-gray-200">
           {orgEvents.map((event) => (
-            <li key={event.id}>
+            <li
+              key={event.id}
+              className="flex items-center justify-between gap-4 p-4 hover:bg-gray-50"
+            >
               <Link
                 href={`/organization-dashboard/events/${event.id}`}
-                className="flex items-center justify-between gap-4 p-4 hover:bg-gray-50"
+                className="min-w-0 flex-1"
               >
-                <div>
-                  <p className="font-medium">{event.name}</p>
-                  <p className="text-sm text-gray-500">
-                    {dateTimeFormat.format(event.startsAt)} · {event.mode}
-                  </p>
-                </div>
-                <StatusBadge status={event.status} />
+                <p className="font-medium">{event.name}</p>
+                <p className="text-sm text-gray-500">
+                  {dateTimeFormat.format(event.startsAt)} · {event.mode}
+                </p>
               </Link>
+              <div className="flex shrink-0 items-center gap-2">
+                {event.status !== "draft" && (
+                  <CopyLinkButton path={`/event/${event.slug}`} />
+                )}
+                <StatusBadge status={event.status} />
+              </div>
             </li>
           ))}
         </ul>

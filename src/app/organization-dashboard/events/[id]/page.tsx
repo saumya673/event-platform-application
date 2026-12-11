@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { RegistrationSettingsForm } from "@/components/events/registration-settings-form";
 import { TicketCategoryForm } from "@/components/events/ticket-category-form";
+import { CopyLinkButton } from "@/components/ui/copy-link-button";
 import { StatusBadge } from "@/components/events/status-badge";
 import { removeTicketCategory, setEventStatus } from "@/lib/actions/events";
 import { getSession } from "@/lib/auth/session";
@@ -104,7 +105,8 @@ export default async function EventPage({
             <Link href={`/event/${event.slug}`} className="underline">
               /event/{event.slug}
             </Link>{" "}
-            · {registration.message}
+            <CopyLinkButton path={`/event/${event.slug}`} /> ·{" "}
+            {registration.message}
           </p>
         )}
         <div className="mt-3 flex flex-wrap gap-2">
