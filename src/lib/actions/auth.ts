@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { hash } from "@node-rs/argon2";
 import { DrizzleQueryError } from "drizzle-orm";
 import postgres from "postgres";
@@ -16,6 +17,11 @@ export type SignUpState = {
     email: string;
     phone: string;
   };
+};
+
+export type SignInState = {
+  error?: string;
+  values?: { email: string };
 };
 
 function isUniqueViolation(error: unknown): boolean {
@@ -72,5 +78,15 @@ export async function signUp(
     throw error;
   }
 
-  return {};
+  redirect("/sign-in?registered=successful");
+}
+
+export async function signIn(
+  _prevState: SignInState,
+  formData: FormData,
+): Promise<SignInState> {
+  const values = { email: formData.get("email")?.toString() ?? "" };
+
+  // TODO: validate, find the user, verify the password, create the session
+  return { error: "Sign in isn't built yet", values };
 }

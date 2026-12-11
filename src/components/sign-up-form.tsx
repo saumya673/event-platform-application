@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { signUp, type SignUpState } from "@/lib/actions/auth";
 
@@ -103,6 +104,13 @@ export function SignUpForm() {
       >
         {pending ? "Signing up..." : "Sign up"}
       </button>
+
+      <p className="text-sm text-gray-600">
+        Already registered?{" "}
+        <Link href="/sign-in" className="underline">
+          Sign in
+        </Link>
+      </p>
     </form>
   );
 }

@@ -37,3 +37,27 @@ sign up → validate → hash → insert org + user → create session in Redis 
 - Email verification required → redirect to login (or a "check your email" page).
 - No verification and you want less friction → auto-login, using the shared `createSession` helper.
 - This project: redirect to login for now. Once sign-in has a `createSession` helper, switching to auto-login is a small change.
+
+## Q: What is `?registered=successful` in the URL after sign-up? Why do we need it?
+
+**Short answer:** A redirect is two separate requests, and the server doesn't remember anything between them. The sign-in page can't tell a normal visit from an arrival straight after sign-up, so the sign-up action passes a message along in the URL. The page reads it from `searchParams` and shows "Registration successful".
+
+```text
+1. POST /sign-up   → signUp saves the user → responds "go to /sign-in?registered=successful"
+2. GET  /sign-in   → a brand-new request renders the sign-in page
+```
+
+- When request 2 renders the page, it has no idea request 1 created an account. Without the flag, both kinds of visit look identical.
+- The value is just a label. The page checks `registered === "successful"`.
+
+**Other ways to pass the message**
+
+| Way                    | URL                                | Tradeoff                                                                                                                                                                                                                           |
+| ---------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Query parameter (ours) | `/sign-in?registered=successful`   | Simplest. Visible in the URL, and the message shows again on refresh.                                                                                                                                                              |
+| Flash cookie           | `/sign-in`                         | Clean URL: set a short-lived cookie, show the message once, delete the cookie. But cookies can't be set or deleted while a Server Component renders (only in a Server Function or Route Handler), so deleting it needs extra code. |
+| Message, then redirect | (stays on `/sign-up` for a moment) | Show "Success!" and redirect after a few seconds. Slower, and needs client-side timer code.                                                                                                                                        |
+
+**Is it safe?** Yes: anyone can type the URL by hand, and all they get is a message on their own screen. A URL flag is fine for a message, never for anything that grants access.
+
+**If the URL bothers you:** after the message is shown, a small client-side `router.replace("/sign-in")` can remove the flag from the address bar.
