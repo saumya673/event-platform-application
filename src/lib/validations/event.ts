@@ -66,3 +66,14 @@ export const registrationSettingsSchema = z
       path: ["registrationEndsAt"],
     },
   );
+
+export const registrationSchema = z.object({
+  fullName: z
+    .string()
+    .trim()
+    .min(1, "Enter your full name")
+    .max(120, "Name is too long"),
+  email: emailSchema,
+  phone: phoneSchema,
+  ticketCategoryId: z.uuid("Choose a ticket"),
+});

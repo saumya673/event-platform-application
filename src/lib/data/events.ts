@@ -20,10 +20,15 @@ export async function getOwnedEvent(eventId: string, orgId: string) {
   return event ?? null;
 }
 
+// db, or a transaction (tx) when the count must be part of one
+export type DbOrTx =
+  typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
+
 export async function getTicketCategoriesWithSeats(
   eventId: string,
+  executor: DbOrTx = db,
 ): Promise<TicketCategoryWithSeats[]> {
-  const rows = await db
+  const rows = await executor
     .select({
       id: ticketCategories.id,
       name: ticketCategories.name,

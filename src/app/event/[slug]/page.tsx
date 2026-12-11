@@ -1,5 +1,6 @@
 import { and, eq, ne } from "drizzle-orm";
 import { notFound } from "next/navigation";
+import { RegistrationForm } from "@/components/events/registration-form";
 import { db } from "@/db/postgres";
 import { events, organizations } from "@/db/postgres/schema";
 import { getTicketCategoriesWithSeats } from "@/lib/data/events";
@@ -75,6 +76,16 @@ export default async function PublicEventPage({
           ))}
         </ul>
       </section>
+
+      {registration.open && (
+        <section
+          id="register"
+          className="mt-8 rounded-md border border-gray-200 p-4"
+        >
+          <h2 className="mb-4 text-lg font-medium">Register</h2>
+          <RegistrationForm slug={event.slug} tickets={categories} />
+        </section>
+      )}
 
       <section className="mt-8">
         <h2 className="text-lg font-medium">Contact</h2>
