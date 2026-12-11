@@ -1,13 +1,15 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { hash } from "@node-rs/argon2";
+import { hash, verify } from "@node-rs/argon2";
 import { DrizzleQueryError, eq } from "drizzle-orm";
 import postgres from "postgres";
 import { z } from "zod";
 import { signInSchema, signUpSchema } from "@/lib/validations/auth";
 import { db } from "@/db";
 import { organizations, users } from "@/db/schema";
+
+const dummyHash = hash("dummy-password-never-used");
 
 export type SignUpState = {
   errors?: Partial<Record<keyof z.infer<typeof signUpSchema>, string[]>>;
@@ -102,7 +104,14 @@ export async function signIn(
     .from(users)
     .where(eq(users.email, result.data.email));
 
-  // TODO: verify the password (with the dummy hash), create the session
-  console.log("Found user:", user?.id ?? "none");
-  return { error: "Sign in isn't built yet", values };
+  const passwordOk = await verify(
+    user?.passwordHash ?? (await dummyHash),
+    result.data.password,
+  );
+
+  if (!user || !passwordOk) {
+    return { error: "Invalid email or password", values };
+  }
+
+  return { error: "Password correct, session coming next", values };
 }
