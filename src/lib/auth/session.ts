@@ -1,10 +1,16 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { getRedis } from "@/db/redis";
-
-const SESSION_COOKIE = "session";
+import { SESSION_COOKIE } from "@/lib/auth/constants";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
+
+export type Session = {
+  userId: string;
+  orgId: string;
+  createdAt: number;
+};
 
 export async function createSession(userId: string, orgId: string) {
   const sessionId = randomBytes(32).toString("base64url");
@@ -25,3 +31,21 @@ export async function createSession(userId: string, orgId: string) {
     maxAge: SESSION_TTL_SECONDS,
   });
 }
+
+export const getSession = cache(async (): Promise<Session | null> => {
+  const cookieStore = await cookies();
+  const sessionId = cookieStore.get(SESSION_COOKIE)?.value;
+
+  if (!sessionId) {
+    return null;
+  }
+
+  const redis = await getRedis();
+  const data = await redis.get(`session:${sessionId}`);
+
+  if (!data) {
+    return null;
+  }
+
+  return JSON.parse(data) as Session;
+});
