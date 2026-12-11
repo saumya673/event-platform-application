@@ -41,15 +41,23 @@ export default async function PublicEventPage({
         <span className="capitalize">{event.mode}</span> · {event.venue}
       </p>
 
-      <p
-        className={`mt-6 rounded-md px-3 py-2 text-sm ${
+      <div
+        className={`mt-6 flex flex-wrap items-center justify-between gap-3 rounded-md px-3 py-2 text-sm ${
           registration.open
             ? "bg-green-50 text-green-800"
             : "bg-amber-50 text-amber-800"
         }`}
       >
-        {registration.message}
-      </p>
+        <p>{registration.message}</p>
+        {registration.open && (
+          <a
+            href="#register"
+            className="rounded-md bg-black px-3 py-1.5 text-white hover:bg-gray-800"
+          >
+            Register now
+          </a>
+        )}
+      </div>
 
       <section className="mt-8">
         <h2 className="text-lg font-medium">About the event</h2>
@@ -82,7 +90,11 @@ export default async function PublicEventPage({
           id="register"
           className="mt-8 rounded-md border border-gray-200 p-4"
         >
-          <h2 className="mb-4 text-lg font-medium">Register</h2>
+          <h2 className="text-lg font-medium">Register</h2>
+          <p className="mb-4 mt-1 text-sm text-gray-600">
+            Already registered? Check your email inbox for your confirmation and
+            registration ID.
+          </p>
           <RegistrationForm slug={event.slug} tickets={categories} />
         </section>
       )}

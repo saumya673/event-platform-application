@@ -3,10 +3,12 @@
 import { randomBytes } from "node:crypto";
 import { and, eq, ne } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { db } from "@/db/postgres";
 import { events, registrations } from "@/db/postgres/schema";
 import { getTicketCategoriesWithSeats } from "@/lib/data/events";
+import { sendRegistrationEmail } from "@/lib/email/registration-email";
 import { getRegistrationState } from "@/lib/events";
 import { registrationSchema } from "@/lib/validations/event";
 
@@ -83,7 +85,8 @@ export async function registerForEvent(
     if (existing) {
       return {
         kind: "error",
-        message: "This email is already registered for this event",
+        message:
+          "This email is already registered for this event. Check your inbox for the confirmation email.",
       } as const;
     }
 
@@ -98,7 +101,18 @@ export async function registerForEvent(
       phone: data.phone,
     });
 
-    return { kind: "registered", code } as const;
+    return {
+      kind: "registered",
+      code,
+      ticket: category.name,
+      event: {
+        name: event.name,
+        startsAt: event.startsAt,
+        mode: event.mode,
+        venue: event.venue,
+        contactEmail: event.contactEmail,
+      },
+    } as const;
   });
 
   if (outcome.kind === "error") {
@@ -108,5 +122,29 @@ export async function registerForEvent(
     return { errors: { ticketCategoryId: [outcome.message] }, values };
   }
 
-  redirect(`/event/${slug}/registered/${outcome.code}`);
+  const confirmationPath = `/event/${slug}/registered/${outcome.code}`;
+  const appUrl = process.env.APP_URL ?? "http://localhost:3000";
+
+  // Send after the response, so the visitor doesn't wait for Gmail. A failed
+  // email is logged, never shown as a failed registration: it's already saved.
+  after(async () => {
+    try {
+      await sendRegistrationEmail({
+        to: data.email,
+        fullName: data.fullName,
+        code: outcome.code,
+        ticket: outcome.ticket,
+        eventName: outcome.event.name,
+        startsAt: outcome.event.startsAt,
+        mode: outcome.event.mode,
+        venue: outcome.event.venue,
+        confirmationUrl: `${appUrl}${confirmationPath}`,
+        organizerEmail: outcome.event.contactEmail,
+      });
+    } catch (error) {
+      console.error("Registration email failed for", outcome.code, error);
+    }
+  });
+
+  redirect(confirmationPath);
 }

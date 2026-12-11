@@ -27,3 +27,4 @@ Interview prep notes from building this project. Each file is a set of questions
 18. [Cookie theft and cross-site request forgery (CSRF)](18-cookie-theft-and-csrf.md)
 19. [Slugs: readable public URLs for events](19-slugs.md)
 20. [Ticket categories, publishing and the public event page](20-tickets-publishing-and-public-page.md)
+21. [Confirmation email](21-confirmation-email.md)

@@ -62,7 +62,8 @@ export default async function RegistrationConfirmationPage({
       </dl>
 
       <p className="mt-6 text-sm text-gray-600">
-        Keep your registration ID. You may be asked for it at the event.
+        We&apos;ve sent a confirmation email to {row.email} with these details.
+        Keep your registration ID: you may be asked for it at the event.
       </p>
       <Link
         href={`/event/${slug}`}
