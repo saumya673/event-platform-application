@@ -8,7 +8,7 @@ import { z } from "zod";
 import { signInSchema, signUpSchema } from "@/lib/validations/auth";
 import { db } from "@/db/postgres";
 import { organizations, users } from "@/db/postgres/schema";
-import { createSession } from "@/lib/auth/session";
+import { createSession, deleteSession } from "@/lib/auth/session";
 
 const dummyHash = hash("dummy-password-never-used");
 
@@ -117,4 +117,10 @@ export async function signIn(
   await createSession(user.id, user.orgId);
 
   redirect("/organization-dashboard");
+}
+
+export async function signOut() {
+  await deleteSession();
+
+  redirect("/sign-in");
 }

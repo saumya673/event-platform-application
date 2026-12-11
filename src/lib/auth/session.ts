@@ -4,6 +4,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { getRedis } from "@/db/redis";
 import { SESSION_COOKIE } from "@/lib/auth/constants";
+
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
 
 export type Session = {
@@ -49,3 +50,15 @@ export const getSession = cache(async (): Promise<Session | null> => {
 
   return JSON.parse(data) as Session;
 });
+
+export async function deleteSession() {
+  const cookieStore = await cookies();
+  const sessionId = cookieStore.get(SESSION_COOKIE)?.value;
+
+  if (sessionId) {
+    const redis = await getRedis();
+    await redis.del(`session:${sessionId}`);
+  }
+
+  cookieStore.delete(SESSION_COOKIE);
+}
