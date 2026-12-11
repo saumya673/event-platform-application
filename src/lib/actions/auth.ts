@@ -6,8 +6,9 @@ import { DrizzleQueryError, eq } from "drizzle-orm";
 import postgres from "postgres";
 import { z } from "zod";
 import { signInSchema, signUpSchema } from "@/lib/validations/auth";
-import { db } from "@/db";
-import { organizations, users } from "@/db/schema";
+import { db } from "@/db/postgres";
+import { organizations, users } from "@/db/postgres/schema";
+import { createSession } from "@/lib/auth/session";
 
 const dummyHash = hash("dummy-password-never-used");
 
@@ -113,5 +114,7 @@ export async function signIn(
     return { error: "Invalid email or password", values };
   }
 
-  return { error: "Password correct, session coming next", values };
+  await createSession(user.id, user.orgId);
+
+  redirect("/organization-dashboard");
 }

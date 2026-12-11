@@ -4,7 +4,7 @@ process.loadEnvFile(".env.local");
 
 export default defineConfig({
   dialect: "postgresql",
-  schema: "./src/db/schema/index.ts",
+  schema: "./src/db/postgres/schema/index.ts",
   out: "./drizzle",
   casing: "snake_case",
   dbCredentials: {

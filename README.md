@@ -109,6 +109,20 @@ docker compose exec redis redis-cli
 | `docker compose down`    | Removes the containers. Data is kept in Docker volumes.   |
 | `docker compose down -v` | Removes the containers **and deletes all database data**. |
 
+## Project structure
+
+| Folder                 | What's in it                                                                                                                  |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/`             | Pages and routes (Next.js App Router)                                                                                         |
+| `src/components/`      | React components, such as the sign-up and sign-in forms                                                                       |
+| `src/db/`              | Every data store the app connects to, one folder each: `postgres/` (Drizzle client and `schema/`) and `redis/` (Redis client) |
+| `src/lib/actions/`     | Server Actions, such as `signUp` and `signIn`                                                                                 |
+| `src/lib/validations/` | Zod schemas for form input                                                                                                    |
+| `src/lib/auth/`        | Login sessions, stored in Redis with a cookie holding the session ID                                                          |
+| `drizzle/`             | Generated SQL migrations                                                                                                      |
+
+Code that connects to storage lives in `src/db/`, with one folder per store, so a new data store gets its own folder there too. Code that uses the stores (actions, sessions) lives in `src/lib/`.
+
 ## Learning notes
 
 While building this project, I kept notes on the concepts and tradeoffs behind each decision, written as the questions I asked along the way. They cover, for example, Redis vs Postgres for sessions, ORM vs plain SQL, Docker volumes and healthchecks, and supply-chain risks in npm packages. See [`notes/index.md`](notes/index.md).
