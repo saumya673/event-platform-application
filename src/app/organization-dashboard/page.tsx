@@ -1,9 +1,16 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/db/postgres";
-import { organizations } from "@/db/postgres/schema";
+import { events, organizations } from "@/db/postgres/schema";
 import { signOut } from "@/lib/actions/auth";
 import { getSession } from "@/lib/auth/session";
+
+const dateFormat = new Intl.DateTimeFormat("en-IN", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Asia/Kolkata",
+});
 
 export default async function OrganizationDashboardPage() {
   const session = await getSession();
@@ -24,6 +31,18 @@ export default async function OrganizationDashboardPage() {
     redirect("/sign-in");
   }
 
+  const orgEvents = await db
+    .select({
+      id: events.id,
+      name: events.name,
+      startsAt: events.startsAt,
+      status: events.status,
+      mode: events.mode,
+    })
+    .from(events)
+    .where(eq(events.orgId, session.orgId))
+    .orderBy(desc(events.startsAt));
+
   return (
     <main className="mx-auto w-full max-w-3xl p-6">
       <div className="flex items-center justify-between">
@@ -40,9 +59,40 @@ export default async function OrganizationDashboardPage() {
       <h1 className="mt-1 text-2xl font-semibold">{org.name}</h1>
       <p className="mt-2 text-gray-600">{org.description}</p>
 
-      <section className="mt-8 rounded-md border border-dashed border-gray-300 p-6 text-center text-gray-500">
-        No events yet
-      </section>
+      <div className="mt-8 flex items-center justify-between">
+        <h2 className="text-lg font-medium">Events</h2>
+        <Link
+          href="/organization-dashboard/events/new"
+          className="rounded-md bg-black px-4 py-2 text-sm text-white hover:bg-gray-800"
+        >
+          Create event
+        </Link>
+      </div>
+
+      {orgEvents.length === 0 ? (
+        <section className="mt-4 rounded-md border border-dashed border-gray-300 p-6 text-center text-gray-500">
+          No events yet. Create your first one.
+        </section>
+      ) : (
+        <ul className="mt-4 divide-y divide-gray-200 rounded-md border border-gray-200">
+          {orgEvents.map((event) => (
+            <li
+              key={event.id}
+              className="flex items-center justify-between gap-4 p-4"
+            >
+              <div>
+                <p className="font-medium">{event.name}</p>
+                <p className="text-sm text-gray-500">
+                  {dateFormat.format(event.startsAt)} · {event.mode}
+                </p>
+              </div>
+              <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs capitalize text-gray-700">
+                {event.status}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </main>
   );
 }

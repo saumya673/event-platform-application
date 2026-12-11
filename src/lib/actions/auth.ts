@@ -2,11 +2,11 @@
 
 import { redirect } from "next/navigation";
 import { hash, verify } from "@node-rs/argon2";
-import { DrizzleQueryError, eq } from "drizzle-orm";
-import postgres from "postgres";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { signInSchema, signUpSchema } from "@/lib/validations/auth";
 import { db } from "@/db/postgres";
+import { isUniqueViolation } from "@/db/postgres/errors";
 import { organizations, users } from "@/db/postgres/schema";
 import { createSession, deleteSession } from "@/lib/auth/session";
 
@@ -26,14 +26,6 @@ export type SignInState = {
   error?: string;
   values?: { email: string };
 };
-
-function isUniqueViolation(error: unknown): boolean {
-  return (
-    error instanceof DrizzleQueryError &&
-    error.cause instanceof postgres.PostgresError &&
-    error.cause.code === "23505"
-  );
-}
 
 export async function signUp(
   _prevState: SignUpState,

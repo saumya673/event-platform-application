@@ -1,10 +1,5 @@
 import { z } from "zod";
-
-const emailSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .pipe(z.email("Enter a valid email"));
+import { emailSchema, phoneSchema } from "@/lib/validations/common";
 
 export const signUpSchema = z
   .object({
@@ -19,12 +14,7 @@ export const signUpSchema = z
       .min(1, "Description is required")
       .max(500, "Description is too long"),
     email: emailSchema,
-    phone: z
-      .string()
-      .trim()
-      .regex(/^\d{10}$/, "Enter a 10-digit phone number")
-      // India only for now (see README): store with the country code
-      .transform((number) => `+91${number}`),
+    phone: phoneSchema,
     password: z
       .string()
       .min(8, "Password must be at least 8 characters")

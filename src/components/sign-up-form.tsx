@@ -2,15 +2,12 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { FieldError } from "@/components/field-error";
+import { PhoneInput } from "@/components/phone-input";
 import { signUp, type SignUpState } from "@/lib/actions/auth";
 
 const inputClass = "rounded-md border border-gray-300 px-3 py-2";
 const initialState: SignUpState = {};
-
-function FieldError({ messages }: { messages?: string[] }) {
-  if (!messages) return null;
-  return <p className="text-sm text-red-600">{messages[0]}</p>;
-}
 
 export function SignUpForm() {
   const [state, formAction, pending] = useActionState(signUp, initialState);
@@ -57,29 +54,12 @@ export function SignUpForm() {
         <FieldError messages={state.errors?.email} />
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="phone">Phone</label>
-        <div className="flex">
-          <span className="rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-3 py-2 text-gray-600">
-            +91
-          </span>
-          <input
-            id="phone"
-            name="phone"
-            type="tel"
-            inputMode="numeric"
-            autoComplete="tel-national"
-            pattern="[0-9]{10}"
-            maxLength={10}
-            placeholder="10-digit number"
-            title="Enter a 10-digit phone number"
-            required
-            defaultValue={state.values?.phone}
-            className="w-full rounded-r-md border border-gray-300 px-3 py-2"
-          />
-        </div>
-        <FieldError messages={state.errors?.phone} />
-      </div>
+      <PhoneInput
+        name="phone"
+        label="Phone"
+        defaultValue={state.values?.phone}
+        errors={state.errors?.phone}
+      />
 
       <div className="flex flex-col gap-1">
         <label htmlFor="password">Password</label>
