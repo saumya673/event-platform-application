@@ -114,10 +114,10 @@ docker compose exec redis redis-cli
 | Folder                 | What's in it                                                                                                                  |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `src/app/`             | Pages and routes (Next.js App Router)                                                                                         |
-| `src/components/`      | React components, such as the sign-up and sign-in forms                                                                       |
+| `src/components/`      | React components: `ui/` for small shared pieces (field error, phone input), plus one folder per feature (`auth/`, `events/`)  |
 | `src/db/`              | Every data store the app connects to, one folder each: `postgres/` (Drizzle client and `schema/`) and `redis/` (Redis client) |
 | `src/lib/actions/`     | Server Actions, such as `signUp` and `signIn`                                                                                 |
-| `src/lib/validations/` | Zod schemas for form input                                                                                                    |
+| `src/lib/validations/` | Zod schemas for form input; `common.ts` holds rules shared by several forms (email, phone)                                    |
 | `src/lib/auth/`        | Login sessions, stored in Redis with a cookie holding the session ID                                                          |
 | `drizzle/`             | Generated SQL migrations                                                                                                      |
 

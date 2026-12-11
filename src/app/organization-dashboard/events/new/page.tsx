@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { EventForm } from "@/components/event-form";
+import { EventForm } from "@/components/events/event-form";
 import { getSession } from "@/lib/auth/session";
 
 export default async function NewEventPage() {

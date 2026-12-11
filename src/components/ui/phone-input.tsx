@@ -1,4 +1,4 @@
-import { FieldError } from "@/components/field-error";
+import { FieldError } from "@/components/ui/field-error";
 
 type PhoneInputProps = {
   name: string;

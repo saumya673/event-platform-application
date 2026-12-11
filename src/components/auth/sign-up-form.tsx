@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { FieldError } from "@/components/field-error";
-import { PhoneInput } from "@/components/phone-input";
+import { FieldError } from "@/components/ui/field-error";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { signUp, type SignUpState } from "@/lib/actions/auth";
 
 const inputClass = "rounded-md border border-gray-300 px-3 py-2";

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { FieldError } from "@/components/field-error";
-import { PhoneInput } from "@/components/phone-input";
+import { FieldError } from "@/components/ui/field-error";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { createEvent, type EventFormState } from "@/lib/actions/events";
 
 const inputClass = "w-full rounded-md border border-gray-300 px-3 py-2";

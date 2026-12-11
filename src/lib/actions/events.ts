@@ -7,12 +7,8 @@ import { db } from "@/db/postgres";
 import { isUniqueViolation } from "@/db/postgres/errors";
 import { events } from "@/db/postgres/schema";
 import { getSession } from "@/lib/auth/session";
-import {
-  eventSchema,
-  slugify,
-  toTimestamp,
-  type EventInput,
-} from "@/lib/validations/event";
+import { slugify, toTimestamp } from "@/lib/events";
+import { eventSchema, type EventInput } from "@/lib/validations/event";
 
 type EventField = keyof z.input<typeof eventSchema>;
 
