@@ -105,3 +105,32 @@ DrizzleQueryError          ← from drizzle-orm (the wrapper)
        └─ .code: "23505"   ← from Postgres itself
 ```
 - This is why we don't SELECT first: see [Unique constraints](10-unique-constraints.md) and the race condition, where two requests both see "no user" and then both try to insert.
+
+## Q: Why we should not redirect in try catch?
+
+**Short answer:** `redirect()` doesn't return. It works by throwing a special error (`NEXT_REDIRECT`), and Next.js catches that error further up and turns it into the redirect response. If you call it inside a `try`, your own `catch` gets that error first. If the catch swallows it or returns a form error, Next.js never sees it, so the user isn't redirected. So: do the risky work inside `try`, and call `redirect()` after the `try/catch`.
+
+```ts
+// ❌ redirect inside try
+try {
+  await db.insert(users).values(...);
+  redirect("/sign-in");          // throws NEXT_REDIRECT...
+} catch (error) {
+  return { error: "Something went wrong" }; // ...caught here: no redirect, and the user sees an error even though sign-up worked
+}
+
+// ✅ redirect after try/catch (what signUp does)
+try {
+  await db.insert(users).values(...);
+} catch (error) {
+  if (isUniqueViolation(error)) return { errors: { email: [...] } };
+  throw error;
+}
+redirect("/sign-in?registered=successful");
+```
+
+- `redirect()`'s TypeScript return type is `never`: a hint that it always throws, so code after it never runs.
+- Same for `notFound()`, `forbidden()`, `unauthorized()` and `permanentRedirect()`: all of them throw.
+- Our `signUp` catch would actually survive it by luck, because it rethrows anything that isn't a unique violation. But a catch that logs and returns a generic error, or any later change to the catch, would silently break the redirect. Keeping `redirect()` outside the `try` means you don't depend on what the catch does.
+- If you really need a `try` around code that might redirect (e.g. a helper that calls `notFound()`), put `unstable_rethrow(error)` as the first line of the catch. It rethrows Next.js's own errors and does nothing for yours.
+- `finally` still runs when `redirect()` throws, so cleanup there is fine.

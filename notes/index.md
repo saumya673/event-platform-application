@@ -21,6 +21,7 @@ Interview prep notes from building this project. Each file is a set of questions
 12. [Server Actions and forms: useActionState, prevState, showing errors, FieldError, the POST request and its response](12-server-actions-and-forms.md)
 13. [After sign-up: log the user in, or send them to /login?](13-after-sign-up.md)
 14. [Sign-in: timing attacks and leaking which emails are registered](14-sign-in-timing-and-email-leaks.md)
-15. [Catching errors: `unknown`, `instanceof` and unique violations](15-catch-errors-and-unknown.md)
+15. [Catching errors: `unknown`, `instanceof`, unique violations and redirect in try/catch](15-catch-errors-and-unknown.md)
 16. [Sign-in validation and changing password rules](16-sign-in-validation-and-password-rules.md)
 17. [Sessions: createSession, getSession, proxy.ts and logout](17-sessions-getsession-and-proxy.md)
+18. [Cookie theft and cross-site request forgery (CSRF)](18-cookie-theft-and-csrf.md)
