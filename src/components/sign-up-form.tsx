@@ -59,15 +59,25 @@ export function SignUpForm() {
 
       <div className="flex flex-col gap-1">
         <label htmlFor="phone">Phone</label>
-        <input
-          id="phone"
-          name="phone"
-          type="tel"
-          autoComplete="tel"
-          required
-          defaultValue={state.values?.phone}
-          className={inputClass}
-        />
+        <div className="flex">
+          <span className="rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-3 py-2 text-gray-600">
+            +91
+          </span>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            pattern="[0-9]{10}"
+            maxLength={10}
+            placeholder="10-digit number"
+            title="Enter a 10-digit phone number"
+            required
+            defaultValue={state.values?.phone}
+            className="w-full rounded-r-md border border-gray-300 px-3 py-2"
+          />
+        </div>
         <FieldError messages={state.errors?.phone} />
       </div>
 

@@ -20,6 +20,12 @@ Both run locally in Docker, so you don't need to install either of them yourself
 | Docker Compose                                                                                      | Running Postgres and Redis locally   | One command starts both services with pinned versions, so nobody installs or configures databases by hand.                                                                                                                                                                                                 |
 | pnpm                                                                                                | Package management                   | Fast installs, and the exact version is pinned in `package.json`.                                                                                                                                                                                                                                          |
 
+## Scope
+
+To keep the project simple, some features are limited on purpose:
+
+- **Phone numbers are Indian only.** The sign-up form shows a fixed `+91` country code and accepts a 10-digit number. The number is stored with the country code (for example `+919876543210`), so adding more countries later doesn't require changing existing data. A full version would have a country dropdown and validate each country's number format.
+
 ## Prerequisites
 
 Install these before you start:

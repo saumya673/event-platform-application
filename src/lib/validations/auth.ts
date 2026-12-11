@@ -20,7 +20,9 @@ export const signUpSchema = z
     phone: z
       .string()
       .trim()
-      .regex(/^\+?[0-9 -]{7,20}$/, "Enter a valid phone number"),
+      .regex(/^\d{10}$/, "Enter a 10-digit phone number")
+      // India only for now (see README): store with the country code
+      .transform((number) => `+91${number}`),
     password: z
       .string()
       .min(8, "Password must be at least 8 characters")
