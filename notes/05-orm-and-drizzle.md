@@ -129,6 +129,28 @@ db.execute(`SELECT * FROM "user" WHERE email = '${email}'`);
 
 What you lose with plain SQL: column names aren't type-checked, and you describe result types yourself with `sql<Type>`.
 
+## Q: So Drizzle verifies queries against the schema automatically?
+
+**Short answer:** Not Drizzle at runtime: TypeScript, at compile time. The table objects in the schema files carry TypeScript types for their columns, so builder queries with a wrong column name, a missing required column or a wrong value type don't compile. Raw `sql` is just text to TypeScript, so it isn't checked. And nothing checks that the schema matches the real database: that's the job of migrations.
+
+```ts
+tx.insert(users).values({ pasword_hash: "..." });
+//                        ^ TypeScript error: 'pasword_hash' doesn't exist
+
+tx.execute(sql`INSERT INTO users (pasword_hash) VALUES (...)`);
+// compiles fine; fails only when Postgres runs it
+```
+
+| Check                                                | Query builder                   | Raw `sql`                    |
+| ---------------------------------------------------- | ------------------------------- | ---------------------------- |
+| Column names and types (TypeScript, at compile time) | ✅                              | ❌                           |
+| SQL injection protection (values sent as parameters) | ✅                              | ✅ (with the `sql` template) |
+| Schema matches the real database                     | ❌ (migrations keep it in sync) | ❌                           |
+
+- **Schema vs database:** Drizzle assumes they match. If you edit `users.ts` and forget `pnpm db:generate` + `pnpm db:migrate`, TypeScript is happy but the query fails at runtime. Drizzle doesn't warn at startup.
+- **Renaming a column:** with the builder, TypeScript points to every query that uses the old name. With raw SQL you have to search for the queries yourself.
+- **This project's choice:** the query builder for normal queries (sign-up, sign-in), keeping `sql` for things the builder can't express well.
+
 ## Q: For the schema we have to use zod, right?
 
 **Short answer:** Both, for different jobs. The Drizzle schema (`pgTable`) describes the database tables and is used for migrations and type-checked queries. A zod schema checks the data a user submits at runtime, before anything is saved. Zod can't create tables, and it can't replace database rules like `UNIQUE`.

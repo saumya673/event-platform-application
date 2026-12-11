@@ -22,3 +22,4 @@ Interview prep notes from building this project. Each file is a set of questions
 13. [After sign-up: log the user in, or send them to /login?](13-after-sign-up.md)
 14. [Sign-in: timing attacks and leaking which emails are registered](14-sign-in-timing-and-email-leaks.md)
 15. [Catching errors: `unknown`, `instanceof` and unique violations](15-catch-errors-and-unknown.md)
+16. [Sign-in validation and changing password rules](16-sign-in-validation-and-password-rules.md)

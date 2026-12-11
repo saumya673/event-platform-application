@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email("Enter a valid email"));
+
 export const signUpSchema = z
   .object({
     orgName: z
@@ -12,11 +18,7 @@ export const signUpSchema = z
       .trim()
       .min(1, "Description is required")
       .max(500, "Description is too long"),
-    email: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .pipe(z.email("Enter a valid email")),
+    email: emailSchema,
     phone: z
       .string()
       .trim()
@@ -33,3 +35,8 @@ export const signUpSchema = z
     message: "Passwords do not match",
     path: ["confirmPassword"],
   });
+
+export const signInSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, "Enter your password").max(128),
+});

@@ -2,10 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { hash } from "@node-rs/argon2";
-import { DrizzleQueryError } from "drizzle-orm";
+import { DrizzleQueryError, eq } from "drizzle-orm";
 import postgres from "postgres";
 import { z } from "zod";
-import { signUpSchema } from "@/lib/validations/auth";
+import { signInSchema, signUpSchema } from "@/lib/validations/auth";
 import { db } from "@/db";
 import { organizations, users } from "@/db/schema";
 
@@ -65,7 +65,7 @@ export async function signUp(
         orgId: org.id,
         email: result.data.email,
         phone: result.data.phone,
-        passwordHash: passwordHash,
+        passwordHash,
       });
     });
   } catch (error) {
@@ -87,6 +87,22 @@ export async function signIn(
 ): Promise<SignInState> {
   const values = { email: formData.get("email")?.toString() ?? "" };
 
-  // TODO: validate, find the user, verify the password, create the session
+  const result = signInSchema.safeParse(Object.fromEntries(formData));
+
+  if (!result.success) {
+    return { error: "Invalid email or password", values };
+  }
+
+  const [user] = await db
+    .select({
+      id: users.id,
+      orgId: users.orgId,
+      passwordHash: users.passwordHash,
+    })
+    .from(users)
+    .where(eq(users.email, result.data.email));
+
+  // TODO: verify the password (with the dummy hash), create the session
+  console.log("Found user:", user?.id ?? "none");
   return { error: "Sign in isn't built yet", values };
 }
