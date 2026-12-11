@@ -1,5 +1,6 @@
 "use server";
 
+import { hash } from "@node-rs/argon2";
 import { z } from "zod";
 import { signUpSchema } from "@/lib/validations/auth";
 
@@ -30,6 +31,8 @@ export async function signUp(
     return { errors: z.flattenError(result.error).fieldErrors, values };
   }
 
-  console.log("Valid sign-up for:", result.data.email);
+  const passwordHash = await hash(result.data.password);
+
+  console.log("Hashed password for:", result.data.email);
   return {};
 }
