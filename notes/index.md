@@ -23,4 +23,4 @@ Interview prep notes from building this project. Each file is a set of questions
 14. [Sign-in: timing attacks and leaking which emails are registered](14-sign-in-timing-and-email-leaks.md)
 15. [Catching errors: `unknown`, `instanceof` and unique violations](15-catch-errors-and-unknown.md)
 16. [Sign-in validation and changing password rules](16-sign-in-validation-and-password-rules.md)
-17. [Sessions: createSession, getSession and proxy.ts](17-sessions-getsession-and-proxy.md)
+17. [Sessions: createSession, getSession, proxy.ts and logout](17-sessions-getsession-and-proxy.md)

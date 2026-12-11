@@ -1,6 +1,6 @@
-# Sessions: createSession, getSession and proxy.ts
+# Sessions: createSession, getSession, proxy.ts and logout
 
-How a signed-in user is remembered and checked in this project:
+How a signed-in user is remembered, checked and logged out in this project:
 
 ```text
 sign in  → createSession() → Redis: session:<id> = { userId, orgId, createdAt } (7 days)
@@ -8,6 +8,8 @@ sign in  → createSession() → Redis: session:<id> = { userId, orgId, createdA
 
 request  → proxy.ts: is there a session cookie? no → redirect /sign-in   (cheap check)
          → page / action: getSession() → is <id> in Redis? no → redirect  (real check)
+
+logout   → signOut() → deleteSession() → Redis: DEL session:<id> → delete cookie → redirect /sign-in
 ```
 
 ## Q: How does createSession work, and why these settings?
@@ -77,3 +79,44 @@ Tested in this project:
 | CSS file / `favicon.ico`, no cookie    | `200` (excluded by the matcher)             |
 
 - **The cookie name lives in `src/lib/auth/constants.ts`.** The proxy imports only that, not `session.ts`, so it doesn't load the Redis client or `server-only` code it never uses.
+
+## Q: How does logout work? Isn't deleting the cookie enough?
+
+**Short answer:** Logout deletes the session from Redis first, then deletes the cookie, then redirects to `/sign-in`. Deleting only the cookie is a "fake" logout: the browser forgets the ID, but the session is still valid in Redis for up to 7 days, so anyone who copied the ID (from a shared computer, a stolen laptop, a leaked log) can still use it. Deleting the Redis key is what actually ends the session, on every device that has the ID.
+
+```ts
+// src/lib/auth/session.ts
+export async function deleteSession() {
+  const cookieStore = await cookies();
+  const sessionId = cookieStore.get(SESSION_COOKIE)?.value;
+
+  if (sessionId) {
+    await (await getRedis()).del(`session:${sessionId}`); // 1. end the session
+  }
+  cookieStore.delete(SESSION_COOKIE); // 2. browser stops sending it
+}
+
+// src/lib/actions/auth.ts ("use server")
+export async function signOut() {
+  await deleteSession();
+  redirect("/sign-in");
+}
+```
+
+- **This is a big advantage of server-side sessions.** With a self-contained token (like a JWT) stored only in the cookie, the server has nothing to delete: the token stays valid until it expires, unless you add a blocklist. With Redis, logout is one `DEL`.
+- **`signOut` can be a Server Action** (callable from the browser) because the only thing it can do is end the caller's own session. `createSession` can't, because it would let anyone sign in as anyone.
+- **After logout,** the Back button or opening the dashboard directly redirects to `/sign-in`: the proxy sees no cookie, and even an old copy of the cookie fails `getSession()`.
+
+## Q: Why is logout a form with a Server Action, not a link?
+
+**Short answer:** A link (`<Link href="/logout">`) sends a GET request, and any other website can make your browser send a GET request, for example with `<img src="https://yourapp.com/logout">`. Visiting that site would log you out of our app. A form that calls a Server Action sends a POST, which other sites can't trigger as easily, and Next.js also checks that Server Action requests come from our own site.
+
+```tsx
+<form action={signOut}>
+  <button type="submit">Logout</button>
+</form>
+```
+
+- **The rule:** GET requests must never change anything (log out, delete, buy). Use POST for actions.
+- Logging someone out against their will is a mild attack (it's called "logout CSRF"), but the same mistake with a "delete account" link would be serious, so it's a habit worth keeping everywhere.
+- **No `"use client"` needed.** The dashboard is a Server Component, and a form can call a Server Action directly.
